@@ -67,3 +67,32 @@ test('fails on http errors', async () => {
     pageLoader('https://ru.hexlet.io/courses', outputDir),
   ).rejects.toThrow(/404/);
 });
+
+test('downloads images and rewrites html', async () => {
+  const url = 'https://ru.hexlet.io/courses';
+  const htmlFixture = await readFixture('courses-with-images.html');
+  const expected = await readFixture('courses-with-images-expected.html');
+  const image = await fsp.readFile(getFixturePath('nodejs.png')); // Buffer, без utf-8
+
+  nock('https://ru.hexlet.io')
+    .get('/courses')
+    .reply(200, htmlFixture);
+  nock('https://ru.hexlet.io')
+    .get('/assets/professions/nodejs.png')
+    .reply(200, image);
+
+  const result = await pageLoader(url, outputDir);
+
+  expect(result).toBe(path.join(outputDir, 'ru-hexlet-io-courses.html'));
+
+  const actualHtml = await fsp.readFile(
+    path.join(outputDir, 'ru-hexlet-io-courses.html'),
+    'utf-8',
+  );
+  expect(actualHtml).toBe(expected);
+
+  const actualImage = await fsp.readFile(
+    path.join(outputDir, 'ru-hexlet-io-courses_files', 'ru-hexlet-io-assets-professions-nodejs.png'),
+  );
+  expect(actualImage.equals(image)).toBe(true);
+});
