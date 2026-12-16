@@ -1,0 +1,36 @@
+{
+  "name": "@hexlet/code",
+  "version": "1.0.0",
+  "description": "[![hexlet-check](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions)",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "oxlint .",
+    "format": "oxfmt ."
+  },
+  "bin": {
+    "page-loader": "bin/page-loader.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VikaGuzeeva/fullstack-javascript-project-4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/VikaGuzeeva/fullstack-javascript-project-4/issues"
+  },
+  "homepage": "https://github.com/VikaGuzeeva/fullstack-javascript-project-4#readme",
+  "dependencies": {
+    "axios": "1.1.3",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "nock": "^15.0.7",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,6 +1,7 @@
 # Загрузчик страниц (JS)
 
-[![hexlet-check](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions)
+[![hexlet-check](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/VikaGuzeeva/fullstack-javascript-project-4/actions/workflows/hexlet-check.yml)
+
 
 На базовом уровне научитесь работать с асинхронным кодом в JavaScript, писать тесты на Mock / Stub, работать с ошибками и исключениями, DOM, promises, async / await, работать с HTTP.
 
@@ -15,24 +16,6 @@
 
 <!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
-```bash
-git clone https://github.com/VikaGuzeeva/fullstack-javascript-project-4.git
-cd fullstack-javascript-project-4
-```
+## Пример работы
 
-## Использование
-
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
-
----
-
-<details>
-<summary>Автоматические тесты Хекслета</summary>
-
-Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
-
-</details>
-
-## О Хекслете
-
-[Хекслет](https://ru.hexlet.io/) — школа программирования: авторские программы обучения с практикой, поддержкой наставников и реальными проектами, которые остаются в резюме. Этот репозиторий — один из таких проектов.
+[Демонстрация работы утилиты](https://asciinema.org/a/PByd1waPgIzSkJz8)
