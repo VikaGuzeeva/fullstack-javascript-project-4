@@ -2,6 +2,11 @@ import axios from 'axios';
 import * as cheerio from 'cheerio';
 import fs from 'fs/promises';
 import path from 'path';
+import 'axios-debug-log';
+import debug from 'debug';
+
+const log = debug('page-loader');
+log.error = debug('page-loader:error');
 
 const buildSlug = (url) => {
   const { hostname, pathname } = url;
@@ -37,9 +42,13 @@ const prepare = (html, pageUrl, assetsDirName) => {
       try {
         assetUrl = new URL(src, pageUrl);
       } catch {
+        log('skipping malformed url: %s', src);
         return;
       }
-      if (assetUrl.origin !== pageUrl.origin) return;
+      if (assetUrl.origin !== pageUrl.origin) {
+        log('skipping foreign resource: %s', assetUrl.href);
+        return;
+      }
 
       const filename = buildAssetName(assetUrl);
       if (!seen.has(assetUrl.href)) {
@@ -54,9 +63,18 @@ const prepare = (html, pageUrl, assetsDirName) => {
   return { newHtml, assets };
 };
 
-const downloadAsset = (asset, assetsDirPath) =>
-  axios.get(asset.url, { responseType: 'arraybuffer' })
-    .then((response) => fs.writeFile(path.join(assetsDirPath, asset.filename), response.data));
+const downloadAsset = (asset, assetsDirPath) => {
+  log('downloading resource: %s', asset.url);
+  return axios.get(asset.url, { responseType: 'arraybuffer' })
+    .catch((err) => {
+      log.error('failed to download resource %s: %s', asset.url, err.message);
+      throw err;
+    })
+    .then((response) => {
+      log('resource downloaded: %s -> %s', asset.url, asset.filename);
+      return fs.writeFile(path.join(assetsDirPath, asset.filename), response.data);
+    });
+};
 
 const pageLoader = (url, output = process.cwd()) => {
   const pageUrl = new URL(url);
@@ -65,14 +83,24 @@ const pageLoader = (url, output = process.cwd()) => {
   const outputPath = path.join(output, pageName);
   const assetsDirPath = path.join(output, assetsDirName);
 
+  log('start loading %s into %s', url, output);
+
   return axios.get(url, { responseType: 'arraybuffer' })
-    .then((response) => response.data.toString())
+    .then((response) => {
+      log('page loaded, status %s', response.status);
+      return response.data.toString();
+    })
     .then((html) => prepare(html, pageUrl, assetsDirName))
-    .then(({ newHtml, assets }) =>
-      fs.mkdir(assetsDirPath, { recursive: true })
+    .then(({ newHtml, assets }) => {
+      log('found %d local resources: %o', assets.length, assets);
+      return fs.mkdir(assetsDirPath, { recursive: true })
         .then(() => Promise.all(assets.map((asset) => downloadAsset(asset, assetsDirPath))))
         .then(() => fs.writeFile(outputPath, newHtml))
-        .then(() => outputPath));
+        .then(() => {
+          log('page successfully saved to %s', outputPath);
+          return outputPath;
+        });
+    });
 };
 
 export default pageLoader;

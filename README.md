@@ -36,3 +36,5 @@ npm link
 [Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/sKzHOhuiELSP8R80) — текущая версия: страница + папка `_files` с изображениями
 
 [Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/OcCvgjOAt3Q3g37K) — страница + папка `_files` с css, js и изображениями, ссылки в HTML переписаны на локальные
+
+[Демонстрация логирования](https://asciinema.org/a/BvOT7V6BbHvBDT3z) — запуск с DEBUG=page-loader,axios: ключевые события утилиты и сетевые запросы
