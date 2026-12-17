@@ -11,12 +11,28 @@
 ## Стек
 
 - JavaScript
+- Node.js
+- Axios
+- Vitest
 
 ## Установка
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+```bash
+# склонировать репозиторий
+git clone git@github.com:VikaGuzeeva/fullstack-javascript-project-4.git
+cd fullstack-javascript-project-4
+
+# установить зависимости
+make install
+
+# связать утилиту глобально
+npm link
+```
 
 ## Пример работы
 
 [Демонстрация работы утилиты](https://asciinema.org/a/PByd1waPgIzSkJz8) — базовая запись: скачивание страницы
+
 [Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/sKzHOhuiELSP8R80) — текущая версия: страница + папка `_files` с изображениями
+
+[Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/OcCvgjOAt3Q3g37K) — страница + папка `_files` с css, js и изображениями, ссылки в HTML переписаны на локальные
