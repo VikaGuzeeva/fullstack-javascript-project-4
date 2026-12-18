@@ -74,7 +74,7 @@ test('downloads all local resources and rewrites html', async () => {
   const expected = await readFixture('courses-with-images-expected.html');
   const image = await fsp.readFile(getFixturePath('nodejs.png'));
 
-  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/courses').twice().reply(200, htmlFixture);
   nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(200, image);
   nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
   nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
@@ -100,7 +100,7 @@ test('downloads css and script files with correct names', async () => {
   const url = 'https://ru.hexlet.io/courses';
   const htmlFixture = await readFixture('courses-with-images.html');
 
-  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/courses').twice().reply(200, htmlFixture);
   nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(200, Buffer.from('fake png'));
   nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
   nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
@@ -113,6 +113,7 @@ test('downloads css and script files with correct names', async () => {
   expect(files.sort()).toEqual([
   'ru-hexlet-io-assets-application.css',
   'ru-hexlet-io-assets-professions-nodejs.png',
+  'ru-hexlet-io-courses.html',
   'ru-hexlet-io-packs-js-runtime.js',
 ]);
 });

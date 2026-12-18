@@ -37,25 +37,21 @@ const prepare = (html, pageUrl, assetsDirName) => {
   ];
 
   attrMap.forEach(([tag, attr]) => {
-    $(tag).each((_, el) => {
-      const value = $(el).attr(attr);
-      if (!value) return;
+  $(tag).each((_, el) => {
+    const value = $(el).attr(attr);
+    if (!value) return;
 
-      const assetUrl = new URL(value, pageUrl);
-      if (assetUrl.host !== pageUrl.host) return;
-      if (assetUrl.href === pageUrl.href) {
-        $(el).attr(attr, `${assetsDirName}/${buildPageName(pageUrl)}`);
-        return;
-      }
+    const assetUrl = new URL(value, pageUrl);
+    if (assetUrl.host !== pageUrl.host) return;
 
-      const filename = buildAssetName(assetUrl);
-      if (seen.has(filename)) return;
-      seen.add(filename);
+    const filename = buildAssetName(assetUrl);
+    if (seen.has(filename)) return;
+    seen.add(filename);
 
-      assets.push({ url: assetUrl.href, filename });
-      $(el).attr(attr, `${assetsDirName}/${filename}`);
-    });
+    assets.push({ url: assetUrl.href, filename });
+    $(el).attr(attr, `${assetsDirName}/${filename}`);
   });
+});
 
   return { newHtml: $.html(), assets };
 };
