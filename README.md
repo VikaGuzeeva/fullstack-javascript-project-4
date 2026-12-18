@@ -7,9 +7,6 @@ Page-loader — утилита командной строки, которая �
 ## Стек
 
 - JavaScript
-- Node.js
-- Axios
-- Vitest
 
 ## Установка
 
@@ -27,27 +24,36 @@ npm link
 
 ## Пример работы
 
-[Демонстрация работы утилиты](https://asciinema.org/a/PByd1waPgIzSkJz8) — базовая запись: скачивание страницы
+По умолчанию файл сохраняется в текущую директорию. Команда выводит полный путь к сохранённому файлу.
 
-[Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/sKzHOhuiELSP8R80) — текущая версия: страница + папка `_files` с изображениями
+```bash
+page-loader --output /tmp https://ru.hexlet.io/courses
+# /tmp/ru-hexlet-io-courses.html
+```
+
+[Демонстрация работы утилиты](https://asciinema.org/a/TPYMEA95vaXaJipj) — базовая запись: скачивание страницы
 
 [Демонстрация скачивания страницы с ресурсами](https://asciinema.org/a/OcCvgjOAt3Q3g37K) — страница + папка `_files` с css, js и изображениями, ссылки в HTML переписаны на локальные
 
-[Демонстрация логирования](https://asciinema.org/a/BvOT7V6BbHvBDT3z) — запуск с DEBUG=page-loader,axios: ключевые события утилиты и сетевые запросы
-
-[Демонстрация логирования](https://asciinema.org/a/sMDFvM6OlsauUlsI) — запуск с DEBUG=page-loader,axios: ключевые события утилиты и сетевые запросы
 
 ## Отладка
 
-Утилита пишет логи через библиотеку [debug](https://www.npmjs.com/package/debug) в неймспейсе `page-loader`.
+Логи включаются переменной DEBUG:
 
 ```bash
-# лог только приложения
-DEBUG=page-loader page-loader --output /var/tmp https://ru.hexlet.io/courses
+DEBUG=page-loader page-loader https://example.com          # события приложения
+DEBUG=page-loader,axios page-loader https://example.com    # плюс HTTP-запросы
+```
 
-# приложение + сетевые запросы axios
-DEBUG=page-loader,axios page-loader --output /var/tmp https://ru.hexlet.io/courses
+[Демонстрация логирования](https://asciinema.org/a/BvOT7V6BbHvBDT3z)
 
-# логи при запуске тестов (матчинг запросов в nock)
-DEBUG=nock.* npx vitest run
+
+## Ошибки
+
+При ошибке утилита печатает сообщение в STDERR и завершается с кодом 1:
+
+```bash
+page-loader --output /нет/такой/папки https://example.com
+# Output directory does not exist: /нет/такой/папки
+echo $?   # 1
 ```

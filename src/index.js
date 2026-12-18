@@ -4,6 +4,7 @@ import path from 'path';
 import * as cheerio from 'cheerio';
 import debug from 'debug';
 import 'axios-debug-log';
+import Listr from 'listr';
 
 const log = debug('page-loader');
 log.error = debug('page-loader:error');
@@ -29,7 +30,6 @@ const prepare = (html, pageUrl, assetsDirName) => {
   const $ = cheerio.load(html);
   const assets = [];
   const seen = new Set();
-
   const attrMap = [
     ['img', 'src'],
     ['script', 'src'],
@@ -43,6 +43,10 @@ const prepare = (html, pageUrl, assetsDirName) => {
 
       const assetUrl = new URL(value, pageUrl);
       if (assetUrl.host !== pageUrl.host) return;
+      if (assetUrl.href === pageUrl.href) {
+        $(el).attr(attr, `${assetsDirName}/${buildPageName(pageUrl)}`);
+        return;
+      }
 
       const filename = buildAssetName(assetUrl);
       if (seen.has(filename)) return;
@@ -116,8 +120,32 @@ const pageLoader = async (url, output = process.cwd()) => {
 
   await fs.mkdir(assetsDirPath, { recursive: true });
 
-  for (const asset of assets) {
-    await downloadAsset(asset, assetsDirPath);
+  const errors = [];
+
+  const tasks = new Listr(
+    assets.map((asset) => ({
+      title: asset.url,
+      task: async () => {
+        try {
+          await downloadAsset(asset, assetsDirPath);
+        } catch (err) {
+          errors.push(err);
+          throw err;
+        }
+      },
+    })),
+    { concurrent: true, exitOnError: false },
+  );
+
+  try {
+    await tasks.run();
+  } catch (err) {
+    log.error('resources loading failed: %O', err);
+  }
+
+  if (errors.length > 0) {
+    const details = errors.map((err) => err.message).join('\n');
+    throw new Error(`Failed to download resources:\n${details}`);
   }
 
   try {

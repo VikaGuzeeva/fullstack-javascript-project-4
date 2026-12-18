@@ -5,7 +5,6 @@ import path from 'path';
 import fsp from 'fs/promises';
 import { fileURLToPath } from 'url';
 import * as cheerio from 'cheerio';
-
 import pageLoader from '../src/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -75,18 +74,10 @@ test('downloads all local resources and rewrites html', async () => {
   const expected = await readFixture('courses-with-images-expected.html');
   const image = await fsp.readFile(getFixturePath('nodejs.png'));
 
-  nock('https://ru.hexlet.io')
-    .get('/courses').twice()
-    .reply(200, htmlFixture);
-  nock('https://ru.hexlet.io')
-    .get('/assets/professions/nodejs.png')
-    .reply(200, image);
-  nock('https://ru.hexlet.io')
-    .get('/assets/application.css')
-    .reply(200, 'body { color: red; }');
-  nock('https://ru.hexlet.io')
-    .get('/packs/js/runtime.js')
-    .reply(200, 'console.log(1);');
+  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(200, image);
+  nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
+  nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
 
   const result = await pageLoader(url, outputDir);
 
@@ -109,18 +100,10 @@ test('downloads css and script files with correct names', async () => {
   const url = 'https://ru.hexlet.io/courses';
   const htmlFixture = await readFixture('courses-with-images.html');
 
-  nock('https://ru.hexlet.io')
-    .get('/courses').twice()
-    .reply(200, htmlFixture);
-  nock('https://ru.hexlet.io')
-    .get('/assets/professions/nodejs.png')
-    .reply(200, Buffer.from('fake png'));
-  nock('https://ru.hexlet.io')
-    .get('/assets/application.css')
-    .reply(200, 'body { color: red; }');
-  nock('https://ru.hexlet.io')
-    .get('/packs/js/runtime.js')
-    .reply(200, 'console.log(1);');
+  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(200, Buffer.from('fake png'));
+  nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
+  nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
 
   await pageLoader(url, outputDir);
 
@@ -128,20 +111,17 @@ test('downloads css and script files with correct names', async () => {
     path.join(outputDir, 'ru-hexlet-io-courses_files'),
   );
   expect(files.sort()).toEqual([
-    'ru-hexlet-io-assets-application.css',
-    'ru-hexlet-io-assets-professions-nodejs.png',
-    'ru-hexlet-io-courses.html',
-    'ru-hexlet-io-packs-js-runtime.js',
-  ]);
+  'ru-hexlet-io-assets-application.css',
+  'ru-hexlet-io-assets-professions-nodejs.png',
+  'ru-hexlet-io-packs-js-runtime.js',
+]);
 });
 
 test('fails when a resource returns http error', async () => {
   const htmlFixture = await readFixture('courses-with-images.html');
 
   nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
-  nock('https://ru.hexlet.io')
-    .get('/assets/professions/nodejs.png')
-    .reply(404);
+  nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(404);
 
   await expect(
     pageLoader('https://ru.hexlet.io/courses', outputDir),
@@ -162,47 +142,10 @@ test('fails when a resource fails on network error', async () => {
 });
 
 test('fails when output directory does not exist', async () => {
-  nock('https://ru.hexlet.io').get('/courses').reply(200, '<html></html>');
-
-  const missingDir = path.join(outputDir, 'no-such-dir');
-
-  await expect(
-    pageLoader('https://ru.hexlet.io/courses', missingDir),
-  ).rejects.toThrow(/no-such-dir/);
-});
-
-test('fails when output directory is not writable', async () => {
-  nock('https://ru.hexlet.io').get('/courses').reply(200, '<html></html>');
-
-  await fsp.mkdir(path.join(outputDir, 'readonly'), { recursive: true });
-  await fsp.chmod(path.join(outputDir, 'readonly'), 0o555);
-
-  await expect(
-    pageLoader('https://ru.hexlet.io/courses', path.join(outputDir, 'readonly')),
-  ).rejects.toThrow(/EACCES|permission/i);
-
-  await fsp.chmod(path.join(outputDir, 'readonly'), 0o755);
-});
-
-test('fails when a resource cannot be downloaded', async () => {
-  const url = 'https://ru.hexlet.io/courses';
-  const htmlFixture = await readFixture('courses-with-images.html');
-
-  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
-  nock('https://ru.hexlet.io')
-    .get('/assets/professions/nodejs.png')
-    .reply(404);
-
-  await expect(pageLoader(url, outputDir))
-    .rejects.toThrow(/404/);
-});
-
-test('fails when output directory does not exist', async () => {
   const url = 'https://ru.hexlet.io/courses';
   nock('https://ru.hexlet.io').get('/courses').reply(200, '<html></html>');
 
-  await expect(pageLoader(url, '/nonexistent/path/to/dir'))
-    .rejects.toThrow();
+  await expect(pageLoader(url, '/nonexistent/path/to/dir')).rejects.toThrow(/no-such|nonexistent|ENOENT/i);
 });
 
 test('fails when output directory is not writable', async () => {
@@ -210,10 +153,9 @@ test('fails when output directory is not writable', async () => {
   nock('https://ru.hexlet.io').get('/courses').reply(200, '<html></html>');
 
   const readOnlyDir = await fsp.mkdtemp(path.join(os.tmpdir(), 'page-loader-'));
-  await fsp.chmod(readOnlyDir, 0o444); // read-only
+  await fsp.chmod(readOnlyDir, 0o555);
 
-  await expect(pageLoader(url, readOnlyDir))
-    .rejects.toThrow();
+  await expect(pageLoader(url, readOnlyDir)).rejects.toThrow(/EACCES|permission/i);
 
   await fsp.chmod(readOnlyDir, 0o755);
 });
