@@ -122,7 +122,10 @@ test('fails when a resource returns http error', async () => {
   const htmlFixture = await readFixture('courses-with-images.html');
 
   nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture); // canonical link тоже качается
   nock('https://ru.hexlet.io').get('/assets/professions/nodejs.png').reply(404);
+  nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
+  nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
 
   await expect(
     pageLoader('https://ru.hexlet.io/courses', outputDir),
@@ -133,9 +136,12 @@ test('fails when a resource fails on network error', async () => {
   const htmlFixture = await readFixture('courses-with-images.html');
 
   nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
+  nock('https://ru.hexlet.io').get('/courses').reply(200, htmlFixture);
   nock('https://ru.hexlet.io')
     .get('/assets/professions/nodejs.png')
     .replyWithError('connection refused');
+  nock('https://ru.hexlet.io').get('/assets/application.css').reply(200, 'body { color: red; }');
+  nock('https://ru.hexlet.io').get('/packs/js/runtime.js').reply(200, 'console.log(1);');
 
   await expect(
     pageLoader('https://ru.hexlet.io/courses', outputDir),
