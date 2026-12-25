@@ -65,13 +65,6 @@ const downloadAsset = (asset, assetsDirPath) => {
       log('resource downloaded: %s', asset.url);
       return fs.writeFile(path.join(assetsDirPath, asset.filename), response.data);
     })
-    .catch((err) => {
-      const message = err.isAxiosError
-        ? `Cannot download resource ${asset.url}. ${err.message}`
-        : `Cannot save file ${path.join(assetsDirPath, asset.filename)}. ${err.message}`;
-      log.error('%s', message);
-      throw new Error(message);
-    });
 };
 
 const pageLoader = (url, output = process.cwd()) => {
@@ -82,23 +75,11 @@ const pageLoader = (url, output = process.cwd()) => {
   const assetsDirPath = path.join(output, assetsDirName);
 
   log('start loading %s into %s', url, output);
-  log('output file: %s', outputPath);
 
   return fs
     .access(output, fs.constants.W_OK)
-    .catch((err) => {
-      log.error('output directory is not accessible: %s (%s)', output, err.code);
-      throw new Error(`Cannot write to directory ${output}. ${err.message}`);
-    })
-    .then(() =>
-      axios
-        .get(url, { responseType: 'arraybuffer' })
-        .catch((err) => {
-          log.error('failed to load page %s: %s', url, err.message);
-          throw new Error(`Cannot load page ${url}. ${err.message}`);
-        }),
-    )
-     .then((response) => {
+    .then(() => axios.get(url, { responseType: 'arraybuffer' }))
+    .then((response) => {
       const html = response.data.toString();
       return { html, ...prepare(html, pageUrl, assetsDirName) };
     })

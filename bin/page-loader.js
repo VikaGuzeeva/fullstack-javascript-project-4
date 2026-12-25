@@ -19,9 +19,10 @@ program
         console.log(filepath);
       })
       .catch((error) => {
-        log('failed with error: %O', error);
-        console.error(error.message);
-        process.exit(1);
+        const resource = error.config?.url;
+        log('failed: %O', error);
+        console.error(resource ? `${error.message}. Resource: ${resource}` : error.message);
+        process.exitCode = 1;
       }),
   );
 
